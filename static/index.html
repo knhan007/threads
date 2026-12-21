@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Threads Comment Checker Pro</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #131922;
+      --surface-2: #1a2230;
+      --surface-3: #232d3f;
+      --border: #263143;
+      --text: #e6edf3;
+      --muted: #8b98ab;
+      --green: #2ecc71;
+      --green-bg: rgba(46, 204, 113, 0.14);
+      --green-btn: #1f8b4c;
+      --amber: #f39c12;
+      --amber-bg: rgba(243, 156, 18, 0.14);
+      --gold: #e5c07b;
+      --gold-bg: rgba(229, 192, 123, 0.14);
+      --red: #ff6b6b;
+      --red-bg: rgba(255, 107, 107, 0.14);
+      --blue: #58a6ff;
+      --blue-bg: rgba(88, 166, 255, 0.12);
+      --purple: #a371f7;
+      --radius: 12px;
+      --radius-sm: 9px;
+      --tap: 44px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: var(--safe-top);
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #27ae60, #2980b9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      height: 36px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--green-btn);
+      border-color: #27ae60;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #239954; }
+
+    .btn-danger {
+      background: #b03a2e;
+      border-color: #c0392b;
+      color: #fff;
+    }
+
+    .btn-blue {
+      background: #1f5f99;
+      border-color: #2f81f7;
+      color: #fff;
+    }
+
+    .btn-amber {
+      background: #9a6700;
+      border-color: #d29922;
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: #6b5608;
+      border-color: #c59b27;
+      color: #fff;
+    }
+
+    .btn-purple {
+      background: #5b2c6f;
+      border-color: #8e44ad;
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+    }
+
+    .btn-sm {
+      height: 32px;
+      font-size: 12px;
+      padding: 0 10px;
+    }
+
+    /* Quick Settings Strip (Desktop) */
+    .controls-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ctrl-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .ctrl-group input[type="number"],
+    .ctrl-group select,
+    .ctrl-group input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      height: 34px;
+      padding: 0 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .ctrl-group input[type="number"] {
+      width: 64px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .ctrl-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .ctrl-toggle input {
+      accent-color: #2ecc71;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    .cookie-status-chip {
+      margin-left: auto;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cookie-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6e7681;
+    }
+    .cookie-dot.ok { background: var(--green); }
+
+    /* Stats Strip */
+    .stats-wrap {
+      flex-shrink: 0;
+      padding: 8px 14px 4px;
+      background: var(--bg);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .c-blue { color: var(--blue); }
+    .c-green { color: var(--green); }
+    .c-amber { color: var(--amber); }
+    .c-gold { color: var(--gold); }
+    .c-red { color: var(--red); }
+
+    .progress-track {
+      height: 4px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #27ae60, #58a6ff);
+      transition: width 0.14s linear;
+    }
+
+    /* Mobile Tabs */
+    .mobile-tabs {
+      display: none;
+      flex-shrink: 0;
+      padding: 6px 12px 2px;
+      gap: 6px;
+    }
+
+    .mobile-tab {
+      flex: 1;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .mobile-tab.active {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: rgba(88, 166, 255, 0.45);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(320px, 38%) minmax(0, 62%);
+      gap: 10px;
+      padding: 8px 14px 12px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    textarea#inputLinks {
+      flex: 1;
+      width: 100%;
+      min-height: 160px;
+      resize: none;
+      border: none;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      padding: 11px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .panel-foot {
+      flex-shrink: 0;
+      padding: 9px 11px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Filter Chips & Search */
+    .filter-scroll {
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 11px 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .filter-chip.active {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: rgba(88, 166, 255, 0.5);
+    }
+
+    .search-box {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box input {
+      flex: 1;
+      height: 34px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 0 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--blue); }
+
+    .cap-banner {
+      display: none;
+      flex-shrink: 0;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      color: var(--gold);
+      background: rgba(229, 192, 123, 0.08);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Results List (smooth virtual-capped DOM) */
+    .results-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg);
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 16px;
+      font-size: 13px;
+    }
+
+    .res-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--muted);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      contain: content;
+    }
+
+    .res-item.VALID { border-left-color: var(--green); }
+    .res-item.INVALID { border-left-color: var(--amber); }
+    .res-item.UNKNOWN_TIME { border-left-color: var(--gold); }
+    .res-item.DEAD { border-left-color: var(--red); }
+
+    .res-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .badge.VALID { background: var(--green-bg); color: var(--green); }
+    .badge.INVALID { background: var(--amber-bg); color: var(--amber); }
+    .badge.UNKNOWN_TIME { background: var(--gold-bg); color: var(--gold); }
+    .badge.DEAD { background: var(--red-bg); color: var(--red); }
+
+    .res-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: right;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .res-meta.ok { color: #58d68d; }
+    .res-meta.late { color: #f5b041; }
+
+    .res-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .res-url:hover { color: var(--blue); text-decoration: underline; }
+
+    .res-content {
+      font-size: 12.5px;
+      color: #9ecbff;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .opt-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .opt-row input {
+      accent-color: #2ecc71;
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    .copy-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .copy-grid button {
+      flex: 1 1 auto;
+      height: 34px;
+      font-size: 12px;
+      padding: 0 9px;
+    }
+
+    /* Mobile Bottom Action Bar */
+    .mobile-bar {
+      display: none;
+      flex-shrink: 0;
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mobile-bar .btn-main {
+      flex: 1.4;
+      height: var(--tap);
+      font-size: 14.5px;
+    }
+    .mobile-bar .btn-sub {
+      flex: 1;
+      height: var(--tap);
+      font-size: 13px;
+    }
+
+    /* Mobile Settings Panel */
+    .settings-panel {
+      display: none;
+    }
+
+    .settings-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .settings-row label {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 0;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: var(--safe-bottom);
+    }
+
+    @media (min-width: 769px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal {
+        border-radius: 14px;
+        max-height: 88dvh;
+      }
+    }
+
+    .modal-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cookie-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .cookie-item.selected {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+    }
+    .cookie-item.active {
+      border-color: var(--green);
+    }
+
+    .cookie-name { font-weight: 700; font-size: 13px; }
+    .cookie-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 360px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .field textarea {
+      min-height: 82px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .pre-log {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 320px;
+      overflow-y: auto;
+      margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(74px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(14px);
+      background: #232d3f;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoint for Mobile & Tablet */
+    @media (max-width: 860px) {
+      .controls-bar { display: none; }
+      .desktop-only { display: none !important; }
+      .mobile-tabs { display: flex; }
+      .mobile-bar { display: flex; }
+
+      .header { padding: 8px 12px; }
+      .stats-wrap { padding: 6px 12px 2px; }
+      .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .stat-pill {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 5px 9px;
+      }
+      .stat-val { font-size: 13.5px; }
+
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        padding: 6px 12px 8px;
+      }
+
+      .panel {
+        display: none;
+        flex: 1;
+      }
+
+      .panel.mobile-active {
+        display: flex;
+      }
+
+      .settings-panel.mobile-active {
+        display: flex;
+        overflow-y: auto;
+        padding: 12px;
+        gap: 10px;
+        background: var(--bg);
+        border: none;
+      }
+
+      .copy-grid button {
+        flex: 1 1 calc(50% - 4px);
+        height: 38px;
+      }
+
+      button {
+        height: 38px;
+      }
+      .btn-sm {
+        height: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">T</div>
+        <div class="brand-text">
+          <div class="brand-title">Threads Comment Checker Pro</div>
+          <div class="brand-sub" id="statusSub">Sẵn sàng • Siêu tốc /embed • Lọc bài ngoại</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-sm" id="btnCookieModal" title="Quản lý Cookie">Cookie (<span id="cookieCountBadge">0</span>)</button>
+        <button class="btn-sm btn-purple desktop-only" id="btnSelfTest">Tự test</button>
+        <button class="btn-sm btn-danger desktop-only" id="btnStopDesktop" disabled>Dừng</button>
+        <button class="btn-sm btn-primary desktop-only" id="btnStartDesktop">▶ Check</button>
+      </div>
+    </header>
+
+    <!-- Desktop Controls Strip -->
+    <div class="controls-bar">
+      <label class="ctrl-toggle">
+        <input type="checkbox" id="chkForeign" checked />
+        <span style="color:#f5b041">Chặn bài ngoại</span>
+      </label>
+      <label class="ctrl-toggle">
+        <input type="checkbox" id="chkTurbo" checked />
+        <span style="color:#58d68d">Siêu tốc (/embed)</span>
+      </label>
+      <label class="ctrl-toggle">
+        <input type="checkbox" id="chkRotate" checked />
+        <span>Xoay Cookie</span>
+      </label>
+      <div class="ctrl-group">
+        <span style="color:#79c0ff;font-weight:700">Cmt trong (giờ):</span>
+        <input type="number" id="numMaxHours" min="0.1" max="8760" step="any" value="24" />
+      </div>
+      <div class="ctrl-group">
+        <span>Luồng:</span>
+        <select id="selWorkers">
+          <option value="2">2</option>
+          <option value="5">5</option>
+          <option value="8">8</option>
+          <option value="10" selected>10</option>
+          <option value="12">12</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="25">25</option>
+        </select>
+      </div>
+      <div class="cookie-status-chip" id="cookieStatusChip">
+        <span class="cookie-dot" id="cookieDot"></span>
+        <span id="cookieChipText">Chưa có Cookie (chỉ quét public)</span>
+      </div>
+    </div>
+
+    <!-- Stats Pills -->
+    <div class="stats-wrap">
+      <div class="stats-grid">
+        <div class="stat-pill"><span class="stat-label">Nạp</span><span class="stat-val c-blue" id="stTotal">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Hợp lệ</span><span class="stat-val c-green" id="stValid">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Quá hạn/Loại</span><span class="stat-val c-amber" id="stInvalid">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Thiếu giờ</span><span class="stat-val c-gold" id="stUnknown">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Chết</span><span class="stat-val c-red" id="stDead">0</span></div>
+        <div class="stat-pill"><span class="stat-label">Tiến độ</span><span class="stat-val" id="stProg">0/0</span></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <!-- Mobile Tab Switcher -->
+    <nav class="mobile-tabs">
+      <button class="mobile-tab active" data-tab="input">Nhập link</button>
+      <button class="mobile-tab" data-tab="results">Kết quả (<span id="tabResCount">0</span>)</button>
+      <button class="mobile-tab" data-tab="settings">Cài đặt</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left: Input Panel -->
+      <section class="panel mobile-active" id="panelInput">
+        <div class="panel-head">
+          <span class="panel-title">Link comment đầu vào</span>
+          <div class="toolbar-row">
+            <button class="btn-sm" id="btnPaste">Dán</button>
+            <button class="btn-sm" id="btnImportTxt">Nhập TXT</button>
+            <button class="btn-sm" id="btnDedupe">Lọc trùng</button>
+            <button class="btn-sm btn-ghost" id="btnClear">Xóa</button>
+          </div>
+        </div>
+        <input type="file" id="fileInputTxt" accept=".txt,text/plain" hidden />
+        <textarea id="inputLinks" placeholder="Dán mỗi dòng 1 link Threads (PC hoặc link /share mobile)...&#10;Ví dụ:&#10;https://www.threads.com/@user/post/ABC123&#10;https://www.threads.net/share/XYZ789"></textarea>
+      </section>
+
+      <!-- Right: Results Panel -->
+      <section class="panel" id="panelResults">
+        <div class="filter-scroll" id="filterChips">
+          <button class="filter-chip active" data-filter="ALL">Tất cả (<span id="fcAll">0</span>)</button>
+          <button class="filter-chip" data-filter="VALID">Hợp lệ (<span id="fcValid">0</span>)</button>
+          <button class="filter-chip" data-filter="INVALID">Quá hạn/Loại (<span id="fcInvalid">0</span>)</button>
+          <button class="filter-chip" data-filter="UNKNOWN_TIME">Thiếu giờ (<span id="fcUnknown">0</span>)</button>
+          <button class="filter-chip" data-filter="DEAD">Chết (<span id="fcDead">0</span>)</button>
+        </div>
+
+        <div class="search-box">
+          <input type="search" id="searchInput" placeholder="Lọc nhanh theo link, nội dung cmt hoặc lý do..." />
+          <button class="btn-sm" id="btnClearSearch">✕</button>
+        </div>
+
+        <div class="cap-banner" id="capBanner"></div>
+
+        <div class="results-list" id="resultsList">
+          <div class="empty-state">Dán link và bấm <b>Check</b> để bắt đầu quét thời gian thực.</div>
+        </div>
+
+        <div class="panel-foot">
+          <div class="opt-row">
+            <label><input type="checkbox" id="chkShowContent" checked /> Hiện nội dung cmt</label>
+            <label><input type="checkbox" id="chkCleanUrl" /> Link PC sạch</label>
+            <label><input type="checkbox" id="chkCopyTime" /> Kèm thời gian</label>
+            <label><input type="checkbox" id="chkCopyContent" /> Kèm nội dung</label>
+          </div>
+          <div class="copy-grid">
+            <button class="btn-primary" id="btnCopyValid">Copy Hợp lệ (0)</button>
+            <button class="btn-amber" id="btnCopyInvalid">Copy Loại (0)</button>
+            <button class="btn-gold" id="btnCopyUnknown">Copy Thiếu giờ (0)</button>
+            <button class="btn-danger" id="btnCopyDead">Copy Chết (0)</button>
+            <button class="btn-blue" id="btnRetry">Check lại Lỗi</button>
+            <button id="btnExportTxt">Xuất TXT</button>
+            <button id="btnExportCsv">Xuất CSV</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Settings Tab -->
+      <section class="panel settings-panel" id="panelSettings">
+        <div class="settings-card">
+          <div class="settings-row">
+            <label for="mMaxHours">Giới hạn giờ (cmt trong)</label>
+            <input type="number" id="mMaxHours" min="0.1" max="8760" step="any" value="24"
+              style="width:90px;height:38px;background:var(--bg);border:1px solid var(--border);border-radius:9px;color:var(--text);text-align:center;font-weight:700;" />
+          </div>
+          <div class="settings-row">
+            <label for="mWorkers">Số luồng quét</label>
+            <select id="mWorkers"
+              style="width:90px;height:38px;background:var(--bg);border:1px solid var(--border);border-radius:9px;color:var(--text);padding:0 10px;">
+              <option value="2">2</option>
+              <option value="5">5</option>
+              <option value="8">8</option>
+              <option value="10" selected>10</option>
+              <option value="12">12</option>
+              <option value="15">15</option>
+              <option value="20">20</option>
+              <option value="25">25</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="settings-row">
+            <label>Siêu tốc (/embed)</label>
+            <input type="checkbox" id="mTurbo" checked style="width:20px;height:20px;accent-color:#2ecc71;" />
+          </div>
+          <div class="settings-row">
+            <label>Chặn bài ngoại</label>
+            <input type="checkbox" id="mForeign" checked style="width:20px;height:20px;accent-color:#f39c12;" />
+          </div>
+          <div class="settings-row">
+            <label>Xoay vòng Cookie</label>
+            <input type="checkbox" id="mRotate" checked style="width:20px;height:20px;accent-color:#58a6ff;" />
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <button class="btn-blue" id="mOpenCookieMgr" style="height:42px;">Quản lý Cookie (<span id="mCookieCount">0</span>)</button>
+          <button class="btn-purple" id="mRunSelfTest" style="height:42px;">Chạy tự kiểm thử (Self-Test)</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Sticky Action Bar -->
+    <footer class="mobile-bar">
+      <button class="btn-sub" id="btnMobileCopyValid">Copy Hợp lệ (0)</button>
+      <button class="btn-main btn-primary" id="btnStartMobile">▶ Check ngay</button>
+      <button class="btn-main btn-danger" id="btnStopMobile" style="display:none;">■ Dừng</button>
+    </footer>
+  </div>
+
+  <!-- Cookie Manager Modal -->
+  <div class="modal-backdrop" id="cookieModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong style="font-size:15px;">Quản lý Cookie Threads</strong>
+        <button class="btn-sm btn-ghost" id="btnCloseCookieModal">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12px;color:var(--muted);">
+          Cookie được lưu riêng trên trình duyệt của bạn (<code>localStorage</code>) và chỉ gửi trực tiếp khi bấm Check / Test.
+        </div>
+        <div id="cookieListContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
+
+        <div class="field">
+          <label>Tên gợi nhớ (để trống tự lấy UID)</label>
+          <input type="text" id="cookieNameInput" placeholder="Ví dụ: Acc chính, Clone 1..." />
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label>Chuỗi Cookie hoặc lệnh Copy as cURL</label>
+            <button class="btn-sm" id="btnPasteCookieCurl">Dán & Lọc cURL</button>
+          </div>
+          <textarea id="cookieRawInput" placeholder="sessionid=...; ds_user_id=... hoặc nguyên lệnh curl"></textarea>
+        </div>
+        <div id="cookieTestMsg" style="font-size:12.5px;font-weight:600;min-height:18px;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button class="btn-primary" id="btnAddCookie">+ Thêm mới</button>
+          <button class="btn-blue" id="btnUpdateCookie" disabled>Lưu sửa</button>
+          <button class="btn-purple" id="btnTestCookie">Test Cookie</button>
+          <button class="btn-danger" id="btnDeleteCookie" disabled>Xóa</button>
+          <button id="btnClearCookieForm" class="btn-ghost">Xóa ô</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Test Modal -->
+  <div class="modal-backdrop" id="testModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="testModalTitle">Tự động kiểm thử (Self-Test)</strong>
+        <button class="btn-sm btn-ghost" id="btnCloseTestModal">Đóng</button>
+      </div>
+      <div class="modal-body">
+        <pre class="pre-log" id="testModalLog">Đang chạy kiểm thử...</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_SETTINGS = "threads_checker_settings_v1";
+      const STORAGE_COOKIES = "threads_checker_cookies_v1";
+      const MAX_VISIBLE_ROWS = 400;
+
+      const state = {
+        running: false,
+        abortController: null,
+        results: [],
+        resultsByIdx: new Map(),
+        counts: { VALID: 0, INVALID: 0, UNKNOWN_TIME: 0, DEAD: 0 },
+        filter: "ALL",
+        search: "",
+        total: 0,
+        completed: 0,
+        runStartTs: 0,
+        cookies: [],
+        activeCookieIdx: 0,
+        editingCookieIdx: null,
+        pendingRender: false,
+        toastTimer: null,
+        searchTimer: null,
+        countTimer: null,
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      // --- Toast ---
+      function showToast(msg) {
+        const t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+      }
+
+      // --- Cookie Normalizer (client-side helper for instant paste preview) ---
+      function normalizeCookie(raw) {
+        const s = (raw || "").trim();
+        if (!s) return "";
+        if (s.toLowerCase().startsWith("curl ")) {
+          let m = s.match(/(?:-b|--cookie)\s+'([^']+)'/) || s.match(/-H\s+'cookie:\s*([^']+)'/i);
+          if (m) return m[1].trim();
+          m = s.match(/(?:-b|--cookie)\s+"((?:[^"\\]|\\.)+)"/) || s.match(/-H\s+"cookie:\s*((?:[^"\\]|\\.)+)"/i);
+          if (m) return m[1].replace(/\\"/g, '"').trim();
+          const un = s.replace(/\^%\^/g, "%").replace(/\^\\\^"/g, '\\"').replace(/\^([\\"&|<>()%!^])/g, "$1");
+          m = un.match(/(?:-b|--cookie)\s+"((?:[^"\\]|\\.)+)"/) || un.match(/-H\s+"cookie:\s*((?:[^"\\]|\\.)+)"/i);
+          if (m) return m[1].replace(/\\"/g, '"').trim();
+        }
+        return s.replace(/^cookie:\s*/i, "").trim();
+      }
+
+      function extractUid(cookieStr) {
+        const m = (cookieStr || "").match(/(?:^|;\s*)ds_user_id=(\d+)/);
+        return m ? m[1] : "";
+      }
+
+      function extractShortcode(url) {
+        const m = (url || "").match(/\/(?:post|t)\/([A-Za-z0-9_-]+)/);
+        return m ? m[1] : null;
+      }
+
+      // --- Load/Save Settings & Cookies ---
+      function loadState() {
+        try {
+          const s = JSON.parse(localStorage.getItem(STORAGE_SETTINGS) || "{}");
+          const setVal = (id, val) => { if (val !== undefined && el(id)) el(id).value = val; };
+          const setChk = (id, val) => { if (typeof val === "boolean" && el(id)) el(id).checked = val; };
+          setVal("numMaxHours", s.max_hours ?? "24");
+          setVal("mMaxHours", s.max_hours ?? "24");
+          setVal("selWorkers", s.workers ?? "10");
+          setVal("mWorkers", s.workers ?? "10");
+          setChk("chkForeign", s.block_foreign ?? true);
+          setChk("mForeign", s.block_foreign ?? true);
+          setChk("chkTurbo", s.turbo_mode ?? true);
+          setChk("mTurbo", s.turbo_mode ?? true);
+          setChk("chkRotate", s.rotate_cookies ?? true);
+          setChk("mRotate", s.rotate_cookies ?? true);
+          setChk("chkShowContent", s.show_content ?? true);
+          setChk("chkCleanUrl", s.clean_url ?? false);
+          setChk("chkCopyTime", s.copy_time ?? false);
+          setChk("chkCopyContent", s.copy_content ?? false);
+        } catch {}
+
+        try {
+          const c = JSON.parse(localStorage.getItem(STORAGE_COOKIES) || "{}");
+          if (Array.isArray(c.cookies)) state.cookies = c.cookies.filter((x) => x && x.cookie);
+          state.activeCookieIdx = typeof c.activeIdx === "number" ? c.activeIdx : 0;
+        } catch {}
+        syncCookieBadges();
+      }
+
+      function saveSettings() {
+        const payload = {
+          max_hours: el("numMaxHours").value,
+          workers: el("selWorkers").value,
+          block_foreign: el("chkForeign").checked,
+          turbo_mode: el("chkTurbo").checked,
+          rotate_cookies: el("chkRotate").checked,
+          show_content: el("chkShowContent").checked,
+          clean_url: el("chkCleanUrl").checked,
+          copy_time: el("chkCopyTime").checked,
+          copy_content: el("chkCopyContent").checked,
+        };
+        try { localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(payload)); } catch {}
+      }
+
+      function saveCookies() {
+        try {
+          localStorage.setItem(STORAGE_COOKIES, JSON.stringify({
+            activeIdx: state.activeCookieIdx,
+            cookies: state.cookies,
+          }));
+        } catch {}
+        syncCookieBadges();
+      }
+
+      function syncCookieBadges() {
+        const n = state.cookies.length;
+        el("cookieCountBadge").textContent = n;
+        el("mCookieCount").textContent = n;
+        const dot = el("cookieDot");
+        const txt = el("cookieChipText");
+        if (n > 0) {
+          dot.classList.add("ok");
+          const active = state.cookies[Math.min(state.activeCookieIdx, n - 1)];
+          txt.textContent = el("chkRotate").checked ? `Xoay ${n} Cookie` : `Cookie: ${active.name}`;
+        } else {
+          dot.classList.remove("ok");
+          txt.textContent = "Chưa có Cookie (quét public /embed)";
+        }
+      }
+
+      // Sync desktop & mobile controls bidirectionally
+      function bindSync(dId, mId, isCheckbox = false) {
+        const d = el(dId), m = el(mId);
+        const sync = (src, dst) => {
+          if (isCheckbox) dst.checked = src.checked;
+          else dst.value = src.value;
+          saveSettings();
+          syncCookieBadges();
+        };
+        d.addEventListener("change", () => sync(d, m));
+        m.addEventListener("change", () => sync(m, d));
+      }
+      bindSync("numMaxHours", "mMaxHours");
+      bindSync("selWorkers", "mWorkers");
+      bindSync("chkForeign", "mForeign", true);
+      bindSync("chkTurbo", "mTurbo", true);
+      bindSync("chkRotate", "mRotate", true);
+
+      ["chkShowContent", "chkCleanUrl", "chkCopyTime", "chkCopyContent"].forEach((id) => {
+        el(id).addEventListener("change", () => {
+          saveSettings();
+          if (id === "chkShowContent") scheduleRender();
+        });
+      });
+
+      // --- Mobile Tabs ---
+      function switchTab(tabName) {
+        document.querySelectorAll(".mobile-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        el("panelInput").classList.toggle("mobile-active", tabName === "input");
+        el("panelResults").classList.toggle("mobile-active", tabName === "results");
+        el("panelSettings").classList.toggle("mobile-active", tabName === "settings");
+      }
+      document.querySelectorAll(".mobile-tab").forEach((b) => {
+        b.addEventListener("click", () => switchTab(b.dataset.tab));
+      });
+
+      // --- Input Helpers ---
+      function parseInputLinks(dedupeShortcode = false) {
+        const raw = el("inputLinks").value.trim();
+        if (!raw) return [];
+        const seen = new Set();
+        const out = [];
+        for (const line of raw.split(/\r?\n/)) {
+          const link = line.trim();
+          if (!link) continue;
+          const sc = dedupeShortcode ? extractShortcode(link) : null;
+          const key = sc ? `sc:${sc}` : link;
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(link);
+          }
+        }
+        return out;
+      }
+
+      function updateInputCount() {
+        if (!state.running) {
+          el("stTotal").textContent = parseInputLinks(false).length;
+        }
+      }
+
+      el("inputLinks").addEventListener("input", () => {
+        clearTimeout(state.countTimer);
+        state.countTimer = setTimeout(updateInputCount, 180);
+      });
+
+      async function readClipboardText() {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            return await navigator.clipboard.readText();
+          }
+        } catch {}
+        return "";
+      }
+
+      async function writeClipboardText(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch {}
+        ta.remove();
+        return ok;
+      }
+
+      el("btnPaste").addEventListener("click", async () => {
+        if (state.running) return;
+        const txt = await readClipboardText();
+        if (!txt) return showToast("Không đọc được clipboard — hãy dán trực tiếp vào ô");
+        const box = el("inputLinks");
+        const cur = box.value.trim();
+        box.value = cur ? `${cur}\n${txt.trim()}` : txt.trim();
+        updateInputCount();
+        showToast("Đã dán link");
+      });
+
+      el("btnImportTxt").addEventListener("click", () => el("fileInputTxt").click());
+      el("fileInputTxt").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const text = (await file.text()).trim();
+        if (text) {
+          const box = el("inputLinks");
+          const cur = box.value.trim();
+          box.value = cur ? `${cur}\n${text}` : text;
+          updateInputCount();
+          showToast(`Đã nhập ${file.name}`);
+        }
+        e.target.value = "";
+      });
+
+      el("btnDedupe").addEventListener("click", () => {
+        if (state.running) return;
+        const before = el("inputLinks").value.split(/\r?\n/).filter((x) => x.trim()).length;
+        const unique = parseInputLinks(true);
+        el("inputLinks").value = unique.join("\n");
+        updateInputCount();
+        showToast(`Đã lọc trùng (-${before - unique.length} dòng)`);
+      });
+
+      el("btnClear").addEventListener("click", () => {
+        if (state.running) return;
+        el("inputLinks").value = "";
+        state.results = [];
+        state.resultsByIdx.clear();
+        state.counts = { VALID: 0, INVALID: 0, UNKNOWN_TIME: 0, DEAD: 0 };
+        state.total = 0;
+        state.completed = 0;
+        el("stTotal").textContent = "0";
+        updateCountersUI();
+        scheduleRender();
+      });
+
+      // --- Filtering & Search ---
+      document.querySelectorAll("#filterChips .filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#filterChips .filter-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          state.filter = chip.dataset.filter;
+          scheduleRender();
+        });
+      });
+
+      el("searchInput").addEventListener("input", (e) => {
+        clearTimeout(state.searchTimer);
+        const val = e.target.value.trim().toLowerCase();
+        state.searchTimer = setTimeout(() => {
+          state.search = val;
+          scheduleRender();
+        }, 120);
+      });
+
+      el("btnClearSearch").addEventListener("click", () => {
+        el("searchInput").value = "";
+        state.search = "";
+        scheduleRender();
+      });
+
+      // --- Counters & Rendering ---
+      function updateCountersUI() {
+        const c = state.counts;
+        el("stValid").textContent = c.VALID;
+        el("stInvalid").textContent = c.INVALID;
+        el("stUnknown").textContent = c.UNKNOWN_TIME;
+        el("stDead").textContent = c.DEAD;
+
+        el("fcAll").textContent = state.results.length;
+        el("fcValid").textContent = c.VALID;
+        el("fcInvalid").textContent = c.INVALID;
+        el("fcUnknown").textContent = c.UNKNOWN_TIME;
+        el("fcDead").textContent = c.DEAD;
+        el("tabResCount").textContent = state.results.length;
+
+        el("btnCopyValid").textContent = `Copy Hợp lệ (${c.VALID})`;
+        el("btnMobileCopyValid").textContent = `Copy Hợp lệ (${c.VALID})`;
+        el("btnCopyInvalid").textContent = `Copy Loại (${c.INVALID})`;
+        el("btnCopyUnknown").textContent = `Copy Thiếu giờ (${c.UNKNOWN_TIME})`;
+        el("btnCopyDead").textContent = `Copy Chết (${c.DEAD})`;
+
+        let progTxt = `${state.completed}/${state.total}`;
+        if (state.total > 0 && state.completed > 0 && state.runStartTs > 0) {
+          const elapsed = Math.max(0.05, (performance.now() - state.runStartTs) / 1000);
+          const speed = state.completed / elapsed;
+          if (state.running && state.completed < state.total) {
+            const eta = Math.ceil((state.total - state.completed) / Math.max(0.01, speed));
+            progTxt = `${state.completed}/${state.total} (${speed.toFixed(1)}/s • ~${eta}s)`;
+          } else {
+            progTxt = `${state.completed}/${state.total} (${speed.toFixed(1)}/s)`;
+          }
+        }
+        el("stProg").textContent = progTxt;
+        const pct = state.total > 0 ? Math.min(100, (state.completed / state.total) * 100) : 0;
+        el("progressFill").style.width = `${pct.toFixed(1)}%`;
+      }
+
+      function matches(r) {
+        if (state.filter !== "ALL" && r.status !== state.filter) return false;
+        if (!state.search) return true;
+        const q = state.search;
+        return (
+          (r.url || "").toLowerCase().includes(q) ||
+          (r.content || "").toLowerCase().includes(q) ||
+          (r.reason || "").toLowerCase().includes(q) ||
+          (r.time_summary || "").toLowerCase().includes(q)
+        );
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        }[ch]));
+      }
+
+      function badgeLabel(r) {
+        if (r.status === "VALID") return "✓ HỢP LỆ";
+        if (r.status === "INVALID") {
+          if (r.invalid_type === "FOREIGN") return "⚠ BÀI NGOẠI";
+          if (r.invalid_type === "ROOT_POST") return "⚠ BÀI GỐC";
+          return "⚠ QUÁ HẠN";
+        }
+        if (r.status === "UNKNOWN_TIME") return "? THIẾU GIỜ";
+        return "✕ DEAD";
+      }
+
+      function renderResultsNow() {
+        state.pendingRender = false;
+        const container = el("resultsList");
+        const capBanner = el("capBanner");
+        const showContent = el("chkShowContent").checked;
+
+        const filtered = state.results.filter(matches);
+        if (!filtered.length) {
+          capBanner.style.display = "none";
+          container.innerHTML = `<div class="empty-state">${
+            state.results.length
+              ? "Không có kết quả khớp bộ lọc hiện tại."
+              : "Dán link và bấm <b>Check</b> để bắt đầu quét thời gian thực."
+          }</div>`;
+          return;
+        }
+
+        const totalMatched = filtered.length;
+        const sliced = totalMatched > MAX_VISIBLE_ROWS ? filtered.slice(-MAX_VISIBLE_ROWS) : filtered;
+        if (totalMatched > MAX_VISIBLE_ROWS) {
+          capBanner.style.display = "block";
+          capBanner.textContent = `Đang hiển thị ${MAX_VISIBLE_ROWS} dòng mới nhất để giữ mượt — toàn bộ ${totalMatched} dòng vẫn được giữ để lọc, copy & xuất file.`;
+        } else {
+          capBanner.style.display = "none";
+        }
+
+        const stickBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 70;
+        const frag = document.createDocumentFragment();
+        for (const r of sliced) {
+          const card = document.createElement("div");
+          card.className = `res-item ${r.status}`;
+          const metaCls = r.status === "VALID" ? "ok" : (r.status === "INVALID" ? "late" : "");
+          const metaTxt = r.time_summary || r.reason || "";
+          const safeUrl = escapeHtml(r.url);
+          const contentHtml = (showContent && r.content)
+            ? `<div class="res-content">${escapeHtml(r.content)}</div>`
+            : "";
+          card.innerHTML = `
+            <div class="res-top">
+              <span class="badge ${r.status}">${badgeLabel(r)}</span>
+              <span class="res-meta ${metaCls}">${escapeHtml(metaTxt)}</span>
+            </div>
+            <a class="res-url" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${safeUrl}</a>
+            ${contentHtml}
+          `;
+          frag.appendChild(card);
+        }
+        container.replaceChildren(frag);
+        if (stickBottom && state.running) {
+          container.scrollTop = container.scrollHeight;
+        }
+      }
+
+      function scheduleRender() {
+        if (state.pendingRender) return;
+        state.pendingRender = true;
+        requestAnimationFrame(renderResultsNow);
+      }
+
+      function setRunningUI(running) {
+        state.running = running;
+        el("btnStartDesktop").disabled = running;
+        el("btnStopDesktop").disabled = !running;
+        el("btnStartMobile").style.display = running ? "none" : "inline-flex";
+        el("btnStopMobile").style.display = running ? "inline-flex" : "none";
+        el("btnRetry").disabled = running;
+        el("btnDedupe").disabled = running;
+        el("btnClear").disabled = running;
+        el("btnPaste").disabled = running;
+        el("btnImportTxt").disabled = running;
+        el("statusSub").textContent = running
+          ? "Đang quét thời gian thực..."
+          : "Sẵn sàng • Siêu tốc /embed • Lọc bài ngoại";
+      }
+
+      function getActiveCookiePool() {
+        if (!state.cookies.length) return [];
+        if (el("chkRotate").checked) {
+          const n = state.cookies.length;
+          const out = [];
+          for (let i = 0; i < n; i++) {
+            out.push(state.cookies[(state.activeCookieIdx + i) % n].cookie);
+          }
+          return out;
+        }
+        return [state.cookies[Math.min(state.activeCookieIdx, state.cookies.length - 1)].cookie];
+      }
+
+      function recount() {
+        const c = { VALID: 0, INVALID: 0, UNKNOWN_TIME: 0, DEAD: 0 };
+        for (const r of state.results) c[r.status] = (c[r.status] || 0) + 1;
+        state.counts = c;
+      }
+
+      // --- SSE Streaming Runner ---
+      async function runStream(tasks, isRetry = false) {
+        const maxHours = parseFloat(String(el("numMaxHours").value).replace(",", "."));
+        if (!(maxHours > 0)) {
+          showToast("Số giờ phải lớn hơn 0");
+          return;
+        }
+        saveSettings();
+
+        if (!isRetry) {
+          state.results = [];
+          state.resultsByIdx.clear();
+          state.counts = { VALID: 0, INVALID: 0, UNKNOWN_TIME: 0, DEAD: 0 };
+          el("stTotal").textContent = tasks.length;
+        }
+        state.total = tasks.length;
+        state.completed = 0;
+        state.runStartTs = performance.now();
+        updateCountersUI();
+        scheduleRender();
+        setRunningUI(true);
+
+        if (window.innerWidth <= 860) switchTab("results");
+
+        const controller = new AbortController();
+        state.abortController = controller;
+
+        try {
+          const resp = await fetch("/api/check-stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              links: tasks,
+              max_hours: maxHours,
+              workers: parseInt(el("selWorkers").value, 10) || 10,
+              block_foreign: el("chkForeign").checked,
+              turbo_mode: el("chkTurbo").checked,
+              cookies: getActiveCookiePool(),
+            }),
+          });
+
+          if (!resp.ok || !resp.body) {
+            throw new Error(`HTTP ${resp.status}`);
+          }
+
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const events = buffer.split("\n\n");
+            buffer = events.pop() || "";
+
+            for (const ev of events) {
+              const line = ev.split("\n").find((l) => l.startsWith("data: "));
+              if (!line) continue;
+              const payload = JSON.parse(line.slice(6));
+
+              if (payload.type === "batch") {
+                state.completed = payload.completed;
+                for (const item of payload.items) {
+                  if (isRetry && state.resultsByIdx.has(item.idx)) {
+                    const pos = state.resultsByIdx.get(item.idx);
+                    state.results[pos] = item;
+                  } else {
+                    const pos = state.results.length;
+                    state.results.push(item);
+                    state.resultsByIdx.set(item.idx, pos);
+                    state.counts[item.status] = (state.counts[item.status] || 0) + 1;
+                  }
+                }
+                if (isRetry) recount();
+                updateCountersUI();
+                scheduleRender();
+              } else if (payload.type === "done") {
+                state.completed = payload.completed;
+                updateCountersUI();
+                scheduleRender();
+              }
+            }
+          }
+          showToast(`Hoàn tất ${state.completed}/${state.total} link`);
+        } catch (err) {
+          if (err.name === "AbortError") {
+            showToast("Đã dừng quét");
+          } else {
+            showToast(`Lỗi kết nối: ${err.message}`);
+          }
+        } finally {
+          state.abortController = null;
+          setRunningUI(false);
+          updateCountersUI();
+        }
+      }
+
+      function startCheck() {
+        if (state.running) return;
+        const links = parseInputLinks(false);
+        if (!links.length) return showToast("Hãy nhập ít nhất 1 link Threads");
+        const tasks = links.map((url, idx) => ({ idx, url }));
+        runStream(tasks, false);
+      }
+
+      function stopCheck() {
+        if (state.abortController) state.abortController.abort();
+      }
+
+      function retryFailed() {
+        if (state.running) return;
+        const retryTargets = state.results
+          .filter((r) => r.status === "DEAD" || r.status === "UNKNOWN_TIME")
+          .map((r) => ({ idx: r.idx, url: r.url }));
+        if (!retryTargets.length) return showToast("Không có link lỗi hoặc thiếu giờ");
+        runStream(retryTargets, true);
+      }
+
+      el("btnStartDesktop").addEventListener("click", startCheck);
+      el("btnStartMobile").addEventListener("click", startCheck);
+      el("btnStopDesktop").addEventListener("click", stopCheck);
+      el("btnStopMobile").addEventListener("click", stopCheck);
+      el("btnRetry").addEventListener("click", retryFailed);
+
+      // --- Copy & Export ---
+      function getOrderedLines(status) {
+        const cleanUrl = el("chkCleanUrl").checked;
+        const withTime = el("chkCopyTime").checked;
+        const withContent = el("chkCopyContent").checked;
+        const includeExtra = status !== "DEAD";
+        return state.results
+          .filter((r) => r.status === status)
+          .sort((a, b) => a.idx - b.idx)
+          .map((r) => {
+            const cols = [includeExtra && cleanUrl ? (r.canonical_url || r.url) : r.url];
+            if (includeExtra && withTime) cols.push(r.time_summary || "");
+            if (includeExtra && withContent) cols.push((r.content || "").replace(/\s+/g, " ").trim());
+            return cols.join("\t");
+          });
+      }
+
+      async function copyStatus(status, label) {
+        const lines = getOrderedLines(status);
+        if (!lines.length) return showToast(`Không có link ${label}`);
+        const ok = await writeClipboardText(lines.join("\n"));
+        showToast(ok ? `Đã copy ${lines.length} link ${label}` : "Trình duyệt chặn copy tự động");
+      }
+
+      el("btnCopyValid").addEventListener("click", () => copyStatus("VALID", "Hợp lệ"));
+      el("btnMobileCopyValid").addEventListener("click", () => copyStatus("VALID", "Hợp lệ"));
+      el("btnCopyInvalid").addEventListener("click", () => copyStatus("INVALID", "Quá hạn/Loại"));
+      el("btnCopyUnknown").addEventListener("click", () => copyStatus("UNKNOWN_TIME", "Thiếu giờ"));
+      el("btnCopyDead").addEventListener("click", () => copyStatus("DEAD", "Chết"));
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      el("btnExportTxt").addEventListener("click", () => {
+        const lines = getOrderedLines("VALID");
+        if (!lines.length) return showToast("Không có link Hợp lệ để xuất TXT");
+        downloadFile("threads_cmt_hop_le.txt", lines.join("\n"), "text/plain;charset=utf-8");
+        showToast(`Đã xuất ${lines.length} link TXT`);
+      });
+
+      el("btnExportCsv").addEventListener("click", () => {
+        if (!state.results.length) return showToast("Chưa có dữ liệu để xuất CSV");
+        const csvCell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const rows = [["STT", "Trạng thái", "Link gốc", "Link PC sạch", "Lý do", "Thời gian", "Chênh lệch (giờ)", "Nội dung Cmt", "Bài gốc"].map(csvCell).join(",")];
+        const ordered = [...state.results].sort((a, b) => a.idx - b.idx);
+        for (const r of ordered) {
+          const diff = typeof r.diff_hours === "number" ? r.diff_hours.toFixed(2) : "";
+          rows.push([r.idx + 1, r.status, r.url, r.canonical_url, r.reason, r.time_summary, diff, r.content, r.root_text].map(csvCell).join(","));
+        }
+        downloadFile("threads_cmt_ket_qua.csv", "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8");
+        showToast(`Đã xuất ${ordered.length} dòng CSV`);
+      });
+
+      // --- Cookie Manager Modal ---
+      function openCookieModal() {
+        renderCookieList();
+        el("cookieModal").classList.add("open");
+      }
+      function closeCookieModal() {
+        el("cookieModal").classList.remove("open");
+      }
+
+      function renderCookieList() {
+        const box = el("cookieListContainer");
+        if (!state.cookies.length) {
+          box.innerHTML = `<div style="color:var(--muted);font-size:12.5px;padding:12px;text-align:center;background:var(--bg);border-radius:9px;border:1px solid var(--border);">Chưa có Cookie nào được lưu. Thêm bên dưới hoặc quét trực tiếp bằng /embed.</div>`;
+          return;
+        }
+        box.innerHTML = "";
+        state.cookies.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "cookie-item"
+            + (idx === state.editingCookieIdx ? " selected" : "")
+            + (idx === state.activeCookieIdx ? " active" : "");
+          const badge = idx === state.activeCookieIdx ? " <span style='color:var(--green);font-size:11px'>[Đang dùng]</span>" : "";
+          row.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <div class="cookie-name">${idx + 1}. ${escapeHtml(item.name)}${badge}</div>
+              <div class="cookie-preview">${escapeHtml(item.cookie)}</div>
+            </div>
+            <button class="btn-sm" data-use="${idx}">Dùng</button>
+          `;
+          row.addEventListener("click", (e) => {
+            if (e.target.dataset.use !== undefined) {
+              state.activeCookieIdx = idx;
+              saveCookies();
+              renderCookieList();
+              showToast(`Đã chọn ${item.name}`);
+              return;
+            }
+            state.editingCookieIdx = idx;
+            el("cookieNameInput").value = item.name;
+            el("cookieRawInput").value = item.cookie;
+            el("cookieTestMsg").textContent = "";
+            el("btnUpdateCookie").disabled = false;
+            el("btnDeleteCookie").disabled = false;
+            renderCookieList();
+          });
+          box.appendChild(row);
+        });
+      }
+
+      function clearCookieForm() {
+        state.editingCookieIdx = null;
+        el("cookieNameInput").value = "";
+        el("cookieRawInput").value = "";
+        el("cookieTestMsg").textContent = "";
+        el("btnUpdateCookie").disabled = true;
+        el("btnDeleteCookie").disabled = true;
+        renderCookieList();
+      }
+
+      el("btnCookieModal").addEventListener("click", openCookieModal);
+      el("cookieStatusChip").addEventListener("click", openCookieModal);
+      el("mOpenCookieMgr").addEventListener("click", openCookieModal);
+      el("btnCloseCookieModal").addEventListener("click", closeCookieModal);
+      el("cookieModal").addEventListener("click", (e) => { if (e.target === el("cookieModal")) closeCookieModal(); });
+      el("btnClearCookieForm").addEventListener("click", clearCookieForm);
+
+      el("btnPasteCookieCurl").addEventListener("click", async () => {
+        const txt = await readClipboardText();
+        if (!txt) return showToast("Không đọc được clipboard");
+        const clean = normalizeCookie(txt);
+        el("cookieRawInput").value = clean;
+        if (!el("cookieNameInput").value.trim()) {
+          const uid = extractUid(clean);
+          if (uid) el("cookieNameInput").value = `Acc ${uid}`;
+        }
+        showToast("Đã lọc Cookie");
+      });
+
+      el("btnAddCookie").addEventListener("click", () => {
+        const clean = normalizeCookie(el("cookieRawInput").value);
+        if (!clean) return showToast("Vui lòng nhập Cookie hoặc cURL");
+        const uid = extractUid(clean);
+        const name = el("cookieNameInput").value.trim() || (uid ? `Acc ${uid}` : `Cookie #${state.cookies.length + 1}`);
+        state.cookies.push({ name, cookie: clean });
+        state.activeCookieIdx = state.cookies.length - 1;
+        saveCookies();
+        clearCookieForm();
+        showToast(`Đã thêm ${name}`);
+      });
+
+      el("btnUpdateCookie").addEventListener("click", () => {
+        if (state.editingCookieIdx === null) return;
+        const clean = normalizeCookie(el("cookieRawInput").value);
+        if (!clean) return showToast("Cookie không được trống");
+        const name = el("cookieNameInput").value.trim() || state.cookies[state.editingCookieIdx].name;
+        state.cookies[state.editingCookieIdx] = { name, cookie: clean };
+        saveCookies();
+        renderCookieList();
+        showToast("Đã cập nhật Cookie");
+      });
+
+      el("btnDeleteCookie").addEventListener("click", () => {
+        if (state.editingCookieIdx === null) return;
+        state.cookies.splice(state.editingCookieIdx, 1);
+        state.activeCookieIdx = Math.max(0, Math.min(state.activeCookieIdx, state.cookies.length - 1));
+        saveCookies();
+        clearCookieForm();
+        showToast("Đã xóa Cookie");
+      });
+
+      el("btnTestCookie").addEventListener("click", async () => {
+        const clean = normalizeCookie(el("cookieRawInput").value);
+        const msgEl = el("cookieTestMsg");
+        if (!clean) {
+          msgEl.style.color = "var(--amber)";
+          msgEl.textContent = "⚠ Chưa có Cookie để kiểm tra.";
+          return;
+        }
+        el("cookieRawInput").value = clean;
+        msgEl.style.color = "var(--blue)";
+        msgEl.textContent = "⏳ Đang kiểm tra kết nối tới Threads...";
+        el("btnTestCookie").disabled = true;
+        try {
+          const resp = await fetch("/api/test-cookie", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ cookie: clean }),
+          });
+          const data = await resp.json();
+          msgEl.style.color = data.ok ? "var(--green)" : "var(--red)";
+          msgEl.textContent = (data.ok ? "✓ " : "✕ ") + data.message;
+        } catch (err) {
+          msgEl.style.color = "var(--red)";
+          msgEl.textContent = "✕ Lỗi gọi API test cookie.";
+        } finally {
+          el("btnTestCookie").disabled = false;
+        }
+      });
+
+      // --- Self-Test Modal ---
+      async function runSelfTest() {
+        el("testModal").classList.add("open");
+        el("testModalTitle").textContent = "Đang chạy tự kiểm thử...";
+        el("testModalLog").textContent = "Vui lòng đợi giây lát...";
+        try {
+          const resp = await fetch("/api/self-test");
+          const data = await resp.json();
+          el("testModalTitle").textContent = data.summary;
+          el("testModalTitle").style.color = data.passed ? "var(--green)" : "var(--red)";
+          el("testModalLog").textContent = data.details;
+        } catch (err) {
+          el("testModalTitle").textContent = "Lỗi chạy test";
+          el("testModalLog").textContent = String(err);
+        }
+      }
+      el("btnSelfTest").addEventListener("click", runSelfTest);
+      el("mRunSelfTest").addEventListener("click", runSelfTest);
+      el("btnCloseTestModal").addEventListener("click", () => el("testModal").classList.remove("open"));
+      el("testModal").addEventListener("click", (e) => { if (e.target === el("testModal")) el("testModal").classList.remove("open"); });
+
+      loadState();
+      updateInputCount();
+    })();
+  </script>
+</body>
+</html>
