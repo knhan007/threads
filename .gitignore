@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+threads_cookies.json
+threads_settings.json
+.DS_Store
